@@ -1,0 +1,35 @@
+#root {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 2rem;
+  text-align: center;
+}
+
+.App {
+  text-align: center;
+}
+
+.home {
+  padding: 2rem;
+}
+
+.home h1 {
+  font-size: 3rem;
+  margin-bottom: 1rem;
+  color: #61dafb;
+}
+
+.home p {
+  font-size: 1.2rem;
+  margin: 0.5rem 0;
+}
+
+.status-connected {
+  color: #4ade80;
+  font-weight: bold;
+}
+
+.status-disconnected {
+  color: #f87171;
+  font-weight: bold;
+}
