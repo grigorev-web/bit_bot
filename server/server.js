@@ -3,6 +3,7 @@ const http = require('http');
 const { Server } = require('socket.io');
 const cors = require('cors');
 const { Sequelize, DataTypes } = require('sequelize');
+const Backtester = require('./backtester');
 
 const app = express();
 const server = http.createServer(app);
@@ -125,12 +126,63 @@ app.get('/api/btc/range', async (req, res) => {
   }
 });
 
+// Initialize backtester
+const backtester = new Backtester(io);
+
+// API endpoint for starting backtest
+app.post('/api/backtest/start', async (req, res) => {
+  try {
+    const { params } = req.body;
+    
+    if (backtester.isRunning) {
+      return res.status(400).json({ error: 'Бэктест уже запущен' });
+    }
+    
+    // Start backtest in background
+    backtester.startBacktest(params, req.body.socketId);
+    
+    res.json({ 
+      message: 'Бэктест запущен',
+      id: Date.now()
+    });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// API endpoint for stopping backtest
+app.post('/api/backtest/stop', (req, res) => {
+  try {
+    backtester.stop();
+    res.json({ message: 'Бэктест остановлен' });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
 // WebSocket connection
 io.on('connection', (socket) => {
   console.log('User connected:', socket.id);
   
+  socket.on('backtest:start', (params) => {
+    if (backtester.isRunning) {
+      socket.emit('backtest:error', { error: 'Бэктест уже запущен' });
+      return;
+    }
+    
+    backtester.startBacktest(params, socket.id);
+  });
+  
+  socket.on('backtest:stop', () => {
+    backtester.stop();
+  });
+  
   socket.on('disconnect', () => {
     console.log('User disconnected:', socket.id);
+    // Stop backtest if user disconnects
+    if (backtester.currentBacktest && backtester.currentBacktest.socketId === socket.id) {
+      backtester.stop();
+    }
   });
 });
 
@@ -138,3 +190,9 @@ io.on('connection', (socket) => {
 server.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
 });
+
+// Export for use in other modules
+module.exports = {
+  sequelize,
+  PriceData
+};
