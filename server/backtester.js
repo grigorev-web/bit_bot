@@ -82,7 +82,7 @@ class Backtester {
 
     async runBacktest(priceData) {
         const trades = this.currentBacktest.trades;
-        const batchSize = 1000; // Обрабатываем пакетами для прогресса
+        const batchSize = 15000; // Обрабатываем пакетами для прогресса
         let processed = 0;
 
         for (let i = 0; i < priceData.length; i += batchSize) {
